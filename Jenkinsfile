@@ -19,32 +19,32 @@ pipeline {
             }
         }
 
-        stage('Deploy to EC2') {
-            steps {
-                echo 'Deploying to EC2'
 
-                sh '''
-                    set -e
+stage('Deploy to EC2') {
+    steps {
+        echo 'Deploying to EC2'
 
-                    sudo mkdir -p /var/www/nextjs-app
+        sh '''
+            set -e
 
-                    sudo chown -R jenkins:jenkins /var/www/nextjs-app
+            APP_DIR="/var/www/nextjs-app"
 
-                    rsync -av --delete \
-                    --exclude=.git \
-                    --exclude=node_modules \
-                    ./ /var/www/nextjs-app/
+            mkdir -p $APP_DIR
 
-                    cd /var/www/nextjs-app
+            rsync -av --delete \
+                --exclude='.git' \
+                --exclude='node_modules' \
+                ./ $APP_DIR/
 
-                    node -v
-                    npm -v
+            cd $APP_DIR
 
-                    npm install
+            npm install
+            npm run build
 
-                    npm run build
-                '''
-            }
-        }
+            echo "Deployment completed successfully!"
+        '''
+    }
+}
+
     }
 }
